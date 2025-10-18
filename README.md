@@ -1,3 +1,3 @@
-# Restaurant-Page
+# Todo List
 
-Dynamically rendered Restaurant Page using JavaScript, ESM and Webpack bundler
+A simple todo list showcasing JavaScript OOP concepts, ES modules and bundling via webpack
