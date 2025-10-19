@@ -29,11 +29,63 @@ header {
 footer {
   padding: 0.5rem;
   text-align: center;
+  background-color: var(--theme-color);
 }
 #content {
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  gap: 1rem;
+}
+.add-btn {
+  width: 20%;
+  padding: 1rem 2rem;
+  /* margin: auto;
+  margin-top: 1rem; */
+}
+.output-box {
+  background-color: yellow;
+}
+.dialog-box {
+  width: 30%;
+  border: 1px solid black;
+  border-radius: 10px;
+  padding: 1rem;
+}
+.add-project-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 2rem;
+  gap: 1rem;
+}
+.modal-row {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+.modal-row input {
+  flex: 1;
+}
+/* .dialog-box::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+} */
+.submit-btn {
+  padding: 0.5rem 2rem;
+  width: 50%;
+  /* min-width: min-content; */
+}
+.close-btn {
+  width: 2rem;
+  background-color: rgb(220, 105, 105);
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 5px;
 }
 .projects-container {
   padding: 1rem;
