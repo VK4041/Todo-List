@@ -1,14 +1,13 @@
-export default function Todo(
-  name,
-  description,
-  dueDate,
-  priority,
-  notes,
-  checkList
-) {
+export default function Todo(todoDetails) {
   return {
     getDetails() {
-      return `Todo Name: ${name}`;
+      return todoDetails;
     },
   };
 }
+// name,
+// description,
+// dueDate,
+// priority,
+// notes,
+// checkList
