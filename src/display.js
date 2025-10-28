@@ -1,14 +1,20 @@
 import { add } from "date-fns";
-import { createNewProject, createNewTodo, projects } from "./controller.js";
+import {
+  createNewProject,
+  createNewTodo,
+  renameProject,
+  projects,
+  deleteProject,
+} from "./controller.js";
+const content = document.querySelector("#content");
 export function displayAddProjectBtn() {
-  const content = document.querySelector("#content");
   const addProjectBtn = document.createElement("button");
   addProjectBtn.textContent = "New Project";
   addProjectBtn.classList.add("add-btn");
-  addProjectBtn.addEventListener("click", () => showNewProjectModal(content));
+  addProjectBtn.addEventListener("click", () => showNewProjectModal());
   content.appendChild(addProjectBtn);
 }
-function showNewProjectModal(content) {
+function showNewProjectModal() {
   removeDuplicateDialogs(content);
   const dialogBox = document.createElement("dialog");
   const addProjectForm = document.createElement("form");
@@ -24,7 +30,6 @@ function showNewProjectModal(content) {
   projectNameInput.setAttribute("type", "text");
   projectNameInput.setAttribute("name", "projectName");
   projectNameInput.setAttribute("id", "projectname");
-  projectNameInput.required = true;
   projectNameInput.autofocus = true;
 
   projectNameRow.appendChild(projectNameLabel);
@@ -55,7 +60,7 @@ function showNewProjectModal(content) {
   dialogBox.addEventListener("close", () => {
     if (dialogBox.returnValue) {
       createNewProject(dialogBox.returnValue); //logic
-      displayProjects(content); //ui, refreshes projectCards on DOM
+      displayProjects(); //ui, refreshes projectCards on DOM
     }
   });
   submitBtn.addEventListener("click", (event) => {
@@ -83,7 +88,6 @@ function showNewTodoModal(projectCard, project) {
   todoNameInput.setAttribute("type", "text");
   todoNameInput.setAttribute("name", "todoName");
   todoNameInput.setAttribute("id", "todoName");
-  todoNameInput.required = true;
   todoNameInput.autofocus = true;
 
   todoNameRow.appendChild(todoNameLabel);
@@ -113,8 +117,9 @@ function showNewTodoModal(projectCard, project) {
 
   dialogBox.addEventListener("close", () => {
     let value = dialogBox.returnValue;
-    if (value) {
-      value = JSON.parse(value);
+    if (!value) return;
+    value = JSON.parse(value);
+    if (value.name) {
       createNewTodo(project, value); //logic
       displayTodos(projectCard, project); //ui, refreshes todoCards on DOM
     }
@@ -128,26 +133,160 @@ function showNewTodoModal(projectCard, project) {
     dialogBox.close();
   });
 }
-function displayProjects(content) {
+function renameProjectModal(project) {
+  removeDuplicateDialogs(content);
+  const dialogBox = document.createElement("dialog");
+  const renameForm = document.createElement("form");
+  const closeBtn = document.createElement("button");
+  const submitBtn = document.createElement("button");
+  const projectNameRow = document.createElement("div");
+  const projectNameInput = document.createElement("input");
+  const projectNameLabel = document.createElement("label");
+
+  projectNameLabel.setAttribute("for", "projectName");
+  projectNameLabel.textContent = "New Project Name:";
+
+  projectNameInput.setAttribute("type", "text");
+  projectNameInput.setAttribute("name", "projectName");
+  projectNameInput.setAttribute("id", "projectname");
+  projectNameInput.placeholder = project.getDetails();
+  projectNameInput.autofocus = true;
+
+  projectNameRow.appendChild(projectNameLabel);
+  projectNameRow.appendChild(projectNameInput);
+  projectNameRow.classList.add("modal-row");
+
+  closeBtn.textContent = "X";
+  closeBtn.type = "button";
+  closeBtn.classList.add("close-btn");
+
+  renameForm.appendChild(closeBtn);
+  renameForm.appendChild(projectNameRow);
+  renameForm.appendChild(submitBtn);
+
+  renameForm.classList.add("modal-form");
+  dialogBox.appendChild(renameForm);
+
+  dialogBox.classList.add("dialog-box");
+  dialogBox.setAttribute("closedby", "any");
+
+  submitBtn.textContent = "Rename Project";
+  submitBtn.classList.add("submit-btn", "add-btn");
+  submitBtn.type = "submit";
+  content.appendChild(dialogBox);
+
+  dialogBox.showModal();
+
+  dialogBox.addEventListener("close", () => {
+    if (dialogBox.returnValue) {
+      //rename functionality from controller.js
+      renameProject(project, dialogBox.returnValue);
+      displayProjects();
+    }
+  });
+  submitBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    dialogBox.close(projectNameInput.value);
+  });
+  closeBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    dialogBox.close();
+  });
+}
+function removeProject(project) {
+  confirmDeleteModal(project);
+}
+function confirmDeleteModal(project) {
+  removeDuplicateDialogs(content);
+  const dialogBox = document.createElement("dialog");
+  const deleteForm = document.createElement("form");
+  const closeBtn = document.createElement("button");
+  const submitBtn = document.createElement("button");
+  const confirmText = document.createElement("p");
+  const optionDiv = document.createElement("div");
+  const yesOption = document.createElement("button");
+  const noOption = document.createElement("button");
+
+  confirmText.textContent = `Are you sure you want to delete '${project.getDetails()}' including all its todos?`;
+
+  closeBtn.textContent = "X";
+  closeBtn.type = "button";
+  closeBtn.classList.add("close-btn");
+
+  dialogBox.classList.add("dialog-box");
+  dialogBox.setAttribute("closedby", "any");
+
+  yesOption.textContent = `Yes`;
+  yesOption.classList.add("add-btn");
+  yesOption.type = "button";
+  noOption.type = "button";
+  noOption.classList.add("add-btn");
+  noOption.textContent = `No`;
+
+  optionDiv.classList.add("modal-row", "center");
+  dialogBox.appendChild(confirmText);
+  dialogBox.appendChild(deleteForm);
+  deleteForm.appendChild(optionDiv);
+  optionDiv.appendChild(yesOption);
+  optionDiv.appendChild(noOption);
+  content.appendChild(dialogBox);
+
+  dialogBox.showModal();
+
+  dialogBox.addEventListener("close", () => {
+    let value = dialogBox.returnValue;
+    if (value) {
+      //delete functionality
+      deleteProject(project);
+      displayProjects();
+    }
+  });
+  yesOption.addEventListener("click", (event) => {
+    // event.preventDefault();
+    dialogBox.close(1);
+  });
+  noOption.addEventListener("click", (event) => {
+    // event.preventDefault();
+    dialogBox.close();
+  });
+}
+function displayProjects() {
   const projectList = projects.getProjects();
   removeDuplicateProjects(); //refreshes content/removes old projectCards from the DOM
-
   projectList.forEach((project) => {
     const projectCard = document.createElement("div");
     const projectName = document.createElement("p");
     const addTodoBtn = document.createElement("button");
+    const updateSpan = document.createElement("span");
+    const renameButton = document.createElement("button");
+    const deleteBtn = document.createElement("button");
 
     projectCard.classList.add("project-card");
     projectCard.appendChild(projectName);
+    projectName.classList.add("project-name");
     projectName.textContent = project.getDetails();
+    updateSpan.appendChild(renameButton);
+    updateSpan.appendChild(deleteBtn);
+    deleteBtn.classList.add("delete-btn");
+    updateSpan.classList.add("update-span");
+    renameButton.classList.add("rename-btn");
+    projectName.appendChild(updateSpan);
+    deleteBtn.textContent = "x";
+    renameButton.textContent = "Rename";
     addTodoBtn.textContent = "New Todo";
     addTodoBtn.classList.add("add-btn");
+    projectCard.appendChild(addTodoBtn);
+    content.appendChild(projectCard);
+    displayTodos(projectCard, project);
     addTodoBtn.addEventListener("click", () => {
       showNewTodoModal(projectCard, project);
     });
-
-    projectCard.appendChild(addTodoBtn);
-    content.appendChild(projectCard);
+    renameButton.addEventListener("click", () => {
+      renameProjectModal(project);
+    });
+    deleteBtn.addEventListener("click", () => {
+      removeProject(project);
+    });
   });
 }
 function displayTodos(projectCard, project) {

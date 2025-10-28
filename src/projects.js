@@ -5,8 +5,12 @@ export default function Projects() {
     getProjects() {
       return projectsList;
     },
-    addProjects(project) {
+    addProject(project) {
       projectsList.push(project);
+    },
+    deleteProject(project) {
+      const index = projectsList.indexOf(project);
+      projectsList.splice(index, 1);
     },
   };
 }

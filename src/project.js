@@ -10,5 +10,8 @@ export default function Project(name) {
     getTodoList() {
       return todoList;
     },
+    setName(newName) {
+      name = newName;
+    },
   };
 }
