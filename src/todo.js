@@ -9,5 +9,4 @@ export default function Todo(todoDetails) {
 // description,
 // dueDate,
 // priority,
-// notes,
 // checkList

@@ -8,10 +8,18 @@ export default function Project(name) {
       return name;
     },
     getTodoList() {
+      //Sort list by priority (ascending)
+      todoList.sort(
+        (a, b) => a.getDetails().Priority - b.getDetails().Priority
+      );
       return todoList;
     },
     setName(newName) {
       name = newName;
+    },
+    deleteTodo(todo) {
+      const index = todoList.indexOf(todo);
+      todoList.splice(index, 1);
     },
   };
 }

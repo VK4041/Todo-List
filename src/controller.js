@@ -17,3 +17,6 @@ export function renameProject(project, newName) {
 export function deleteProject(project) {
   projects.deleteProject(project);
 }
+export function deleteTodo(project, todo) {
+  project.deleteTodo(todo);
+}
