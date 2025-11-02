@@ -10,7 +10,7 @@ export default function Project(name) {
     getTodoList() {
       //Sort list by priority (ascending)
       todoList.sort(
-        (a, b) => a.getDetails().Priority - b.getDetails().Priority
+        (a, b) => b.getDetails().Priority - a.getDetails().Priority
       );
       return todoList;
     },

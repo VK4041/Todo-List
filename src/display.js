@@ -1,4 +1,4 @@
-import { add } from "date-fns";
+import { format } from "date-fns";
 import {
   createNewProject,
   createNewTodo,
@@ -162,7 +162,7 @@ function showNewTodoModal(projectCard, project) {
     let value = dialogBox.returnValue;
     if (!value) return;
     value = JSON.parse(value);
-    if (value.Name) {
+    if (value.Name && value.DueDate) {
       createNewTodo(project, value); //logic
       displayTodos(projectCard, project); //ui, refreshes todoCards on DOM
     }
@@ -277,7 +277,7 @@ function confirmProjectDelete(project) {
   noOption.type = "button";
   noOption.classList.add("add-btn");
   noOption.textContent = `No`;
-
+  deleteForm.classList.add("modal-form");
   optionDiv.classList.add("modal-row", "center");
   dialogBox.appendChild(confirmText);
   dialogBox.appendChild(deleteForm);
@@ -352,57 +352,36 @@ function displayTodos(projectCard, project) {
   const todoList = project.getTodoList();
   if (!todoList.length) return;
   todoList.forEach((todoItem) => {
-    const todoCard = document.createElement("div");
+    const todoCard = document.createElement("details");
+    const todoTitle = document.createElement("summary");
+    const todoBody = document.createElement("div");
     const todoName = document.createElement("p");
-    const nameLabel = document.createElement("p");
-    const buttonDiv = document.createElement("div");
-    const todoDesc = document.createElement("div");
-    const descLabel = document.createElement("p");
-    const todoDueDate = document.createElement("div");
-    const dateLabel = document.createElement("p");
-    const listLabel = document.createElement("p");
-    const priorityLabel = document.createElement("p");
-    const todoChecklist = document.createElement("div");
-    const todoPriority = document.createElement("div");
-    const updateBtn = document.createElement("button");
+    const dueDate = document.createElement("p");
+    const editBtn = document.createElement("button");
     const deleteBtn = document.createElement("button");
-    const topDiv = document.createElement("div");
-    const midDiv = document.createElement("div");
-    const bottomDiv = document.createElement("div");
 
-    // //Labels
-    nameLabel.textContent = Object.keys(todoItem.getDetails())[0];
-    descLabel.textContent = Object.keys(todoItem.getDetails())[1];
-    dateLabel.textContent = Object.keys(todoItem.getDetails())[2];
-    priorityLabel.textContent = Object.keys(todoItem.getDetails())[3];
-    // listLabel.textContent = Object.keys(todoItem.getDetails())[3];
-
-    // //TextContent
-    updateBtn.textContent = "Update";
-    deleteBtn.textContent = "X";
     todoName.textContent = todoItem.getDetails().Name;
-    //Replace string on RHS with getDetails().<<propertyName>>
-    todoDesc.textContent = todoItem.getDetails().Desc;
-    todoDueDate.textContent = todoItem.getDetails().DueDate;
-    todoPriority.textContent = todoItem.getDetails().Priority;
-    // todoChecklist.textContent = "Checklist items";
-
-    // //AppendChild
-    todoCard.appendChild(topDiv);
-    todoCard.appendChild(midDiv);
-    todoCard.appendChild(bottomDiv);
-    projectCard.appendChild(todoCard);
-    buttonDiv.appendChild(updateBtn);
-    buttonDiv.appendChild(deleteBtn);
-    topDiv.appendChild(todoName);
-    topDiv.appendChild(buttonDiv);
-    midDiv.appendChild(todoDesc);
-    midDiv.appendChild(todoDueDate);
-    // bottomDiv.appendChild(todoChecklist);
-    bottomDiv.appendChild(todoPriority);
-
-    //Styling Classes
+    todoName.appendChild(editBtn);
+    todoName.classList.add("todo-name");
+    editBtn.classList.add("edit-btn");
+    editBtn.textContent = "Edit";
+    todoTitle.appendChild(todoName);
+    todoTitle.classList.add("todo-summary");
+    deleteBtn.textContent = "X";
+    deleteBtn.classList.add("close-btn");
+    dueDate.textContent = `Due: ${format(
+      todoItem.getDetails().DueDate,
+      "MMM do yyyy"
+    )}`;
+    dueDate.classList.add("due-date");
+    todoTitle.appendChild(dueDate);
+    todoTitle.appendChild(deleteBtn);
+    todoBody.textContent = `Hidden details only visible after clicking`;
+    todoCard.appendChild(todoTitle);
+    todoCard.appendChild(todoBody);
+    todoCard.setAttribute("name", "todo-accordion");
     todoCard.classList.add("todo-card");
+    projectCard.appendChild(todoCard);
   });
 }
 function removeDuplicateDialogs(parent) {
