@@ -3,10 +3,19 @@ export default function Todo(todoDetails) {
     getDetails() {
       return todoDetails;
     },
+    createCheckList() {
+      todoDetails["CheckList"] = [];
+    },
+    updateCheckList(listObj) {
+      todoDetails.CheckList.push(listObj);
+      console.log(
+        `${listObj.value} has been added to ${this.getDetails().Name}`
+      );
+    },
   };
 }
-// name,
-// description,
-// dueDate,
-// priority,
-// checkList
+// Name
+// DueDate
+// Priority
+// Description
+// CheckList

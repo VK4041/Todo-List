@@ -6,6 +6,7 @@ import {
   projects,
   deleteProject,
   deleteTodo,
+  updateChecklist,
 } from "./controller.js";
 const content = document.querySelector("#content");
 export function displayAddProjectBtn() {
@@ -26,7 +27,7 @@ function showNewProjectModal() {
   const projectNameLabel = document.createElement("label");
 
   projectNameLabel.setAttribute("for", "projectName");
-  projectNameLabel.classList.add("modal-label");
+  // projectNameLabel.classList.add("modal-label");
   projectNameLabel.textContent = "Project Name:";
 
   projectNameInput.setAttribute("type", "text");
@@ -172,9 +173,9 @@ function showNewTodoModal(projectCard, project) {
     dialogBox.close(
       JSON.stringify({
         Name: todoNameInput.value,
-        Desc: todoDescInput.value,
         DueDate: todoDueDateInput.value,
         Priority: todoPriorityInput.value,
+        Description: todoDescInput.value,
       })
     ); //return todo details as an object
   });
@@ -359,6 +360,14 @@ function displayTodos(projectCard, project) {
     const dueDate = document.createElement("p");
     const editBtn = document.createElement("button");
     const deleteBtn = document.createElement("button");
+    const todoDesc = document.createElement("div");
+    const todoDescLabel = document.createElement("label");
+    const todoListDiv = document.createElement("div");
+    const todoListLabel = document.createElement("label");
+    const addListForm = document.createElement("form");
+    const listItemValue = document.createElement("input");
+    const addListBtn = document.createElement("button");
+    const listDisplayArea = document.createElement("div");
 
     todoName.textContent = todoItem.getDetails().Name;
     todoName.appendChild(editBtn);
@@ -371,23 +380,78 @@ function displayTodos(projectCard, project) {
     deleteBtn.classList.add("close-btn");
     dueDate.textContent = `Due: ${format(
       todoItem.getDetails().DueDate,
-      "MMM do yyyy"
+      "do MMM yyyy"
     )}`;
     dueDate.classList.add("due-date");
     todoTitle.appendChild(dueDate);
     todoTitle.appendChild(deleteBtn);
-    todoBody.textContent = `Hidden details only visible after clicking`;
+    todoDescLabel.textContent = "Description";
+    todoDesc.textContent = todoItem.getDetails().Description;
+    todoListLabel.textContent = "CheckList";
+    addListBtn.textContent = "Add";
+    addListBtn.type = "submit";
+
+    todoBody.appendChild(todoDescLabel);
+    todoBody.appendChild(todoDesc);
+    todoBody.appendChild(todoListLabel);
+    todoBody.appendChild(todoListDiv);
+    todoListDiv.appendChild(addListForm);
+    addListForm.appendChild(listItemValue);
+    addListForm.appendChild(addListBtn);
+    todoListDiv.appendChild(listDisplayArea);
     todoCard.appendChild(todoTitle);
     todoCard.appendChild(todoBody);
     todoCard.setAttribute("name", "todo-accordion");
     todoCard.classList.add("todo-card");
     projectCard.appendChild(todoCard);
+
+    addListBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (listItemValue.value) {
+        let listObj = {
+          checked: false,
+          value: listItemValue.value,
+        };
+        updateChecklist(todoItem, listObj);
+        refreshCheckList(todoItem, listDisplayArea);
+      }
+    });
+  });
+}
+function refreshCheckList(todo, displayArea) {
+  removeDuplicateListItems(displayArea);
+  const checkList = todo.getDetails().CheckList;
+  checkList.forEach((listObj) => {
+    const listItemDiv = document.createElement("div");
+    const checkBox = document.createElement("input");
+    const listValue = document.createElement("p");
+
+    checkBox.type = "checkbox";
+
+    //Pre-checked items
+    if (listObj.checked) {
+      listItemDiv.classList.add("checked-list");
+      checkBox.checked = true;
+    }
+    listValue.textContent = listObj.value;
+    listItemDiv.classList.add("list-div");
+    listItemDiv.appendChild(checkBox);
+    listItemDiv.appendChild(listValue);
+    displayArea.appendChild(listItemDiv);
+    //Event driven checkbox handling
+    checkBox.addEventListener("change", () => {
+      listItemDiv.classList.toggle("checked-list");
+      listObj.checked = checkBox.checked;
+    });
   });
 }
 function removeDuplicateDialogs(parent) {
   parent.childNodes.forEach((node) => {
     if (node.nodeName === "DIALOG") node.remove();
   });
+}
+function removeDuplicateListItems(parent) {
+  while (parent.childNodes.length) parent.lastChild.remove();
 }
 function removeDuplicateProjects() {
   const projectCards = document.querySelectorAll(".project-card");

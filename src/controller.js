@@ -11,6 +11,13 @@ export function createNewTodo(project, todoDetails) {
   const todo = Todo(todoDetails);
   project.addTodos(todo);
 }
+export function updateChecklist(todo, listObj) {
+  //Initialize checkList object inside todo
+  if (!todo.getDetails().CheckList) {
+    todo.createCheckList();
+  }
+  todo.updateCheckList(listObj);
+}
 export function renameProject(project, newName) {
   project.setName(newName);
 }
