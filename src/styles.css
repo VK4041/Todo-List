@@ -197,6 +197,9 @@ label {
   text-decoration: line-through;
   opacity: 0.8;
 }
-.list-div{
-  display:flex
+.list-div {
+  display: flex;
+}
+[class*="btn"] {
+  cursor: pointer;
 }

@@ -21,6 +21,9 @@ export function updateChecklist(todo, listObj) {
 export function renameProject(project, newName) {
   project.setName(newName);
 }
+export function updateTodo(todo, details) {
+  todo.updateDetails(details);
+}
 export function deleteProject(project) {
   projects.deleteProject(project);
 }
