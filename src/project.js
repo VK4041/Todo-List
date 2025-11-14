@@ -1,10 +1,10 @@
 export default function Project(name) {
   const todoList = [];
   return {
-    addTodos(todo) {
+    addTodo(todo) {
       todoList.push(todo);
     },
-    getDetails() {
+    getName() {
       return name;
     },
     getTodoList() {

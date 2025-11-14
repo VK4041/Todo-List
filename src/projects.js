@@ -1,6 +1,5 @@
 export default function Projects() {
   const projectsList = [];
-
   return {
     getProjects() {
       return projectsList;

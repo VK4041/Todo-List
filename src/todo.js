@@ -8,12 +8,8 @@ export default function Todo(todoDetails) {
     },
     updateCheckList(listObj) {
       todoDetails.CheckList.push(listObj);
-      console.log(
-        `${listObj.value} has been added to ${this.getDetails().Name}`
-      );
     },
     updateDetails(details) {
-      debugger;
       todoDetails.Name = details.Name || todoDetails.Name;
       todoDetails.DueDate = details.DueDate || todoDetails.DueDate;
       todoDetails.Priority = details.Priority || todoDetails.Priority;

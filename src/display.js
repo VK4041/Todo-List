@@ -8,14 +8,28 @@ import {
   deleteTodo,
   updateChecklist,
   updateTodo,
+  toggleCheckedStatus,
+  clearMemoryReset,
 } from "./controller.js";
 const content = document.querySelector("#content");
-export function displayAddProjectBtn() {
+export default function displayAddProjectBtn() {
+  const btnDiv = document.createElement("div");
   const addProjectBtn = document.createElement("button");
+  const clearMemoryBtn = document.createElement("button");
   addProjectBtn.textContent = "New Project";
+  clearMemoryBtn.textContent = "Reset Memory";
+  btnDiv.classList.add("btn-div");
+  clearMemoryBtn.classList.add("add-btn", "reset-btn");
   addProjectBtn.classList.add("add-btn");
   addProjectBtn.addEventListener("click", () => showNewProjectModal());
-  content.appendChild(addProjectBtn);
+  clearMemoryBtn.addEventListener("click", () => {
+    clearMemoryReset();
+    reset(content);
+  });
+  btnDiv.appendChild(addProjectBtn);
+  btnDiv.appendChild(clearMemoryBtn);
+  content.appendChild(btnDiv);
+  if (projects.getProjects()) displayProjects();
 }
 function showNewProjectModal() {
   removeDuplicateDialogs(content);
@@ -28,7 +42,6 @@ function showNewProjectModal() {
   const projectNameLabel = document.createElement("label");
 
   projectNameLabel.setAttribute("for", "projectName");
-  // projectNameLabel.classList.add("modal-label");
   projectNameLabel.textContent = "Project Name:";
 
   projectNameInput.setAttribute("type", "text");
@@ -206,7 +219,7 @@ function renameProjectModal(project) {
   projectNameInput.setAttribute("type", "text");
   projectNameInput.setAttribute("name", "projectName");
   projectNameInput.setAttribute("id", "projectname");
-  projectNameInput.placeholder = project.getDetails();
+  projectNameInput.placeholder = project.getName();
   projectNameInput.autofocus = true;
 
   projectNameRow.appendChild(projectNameLabel);
@@ -373,7 +386,7 @@ function confirmProjectDelete(project) {
   const yesOption = document.createElement("button");
   const noOption = document.createElement("button");
 
-  confirmText.textContent = `Are you sure you want to delete '${project.getDetails()}' including all its todos?`;
+  confirmText.textContent = `Are you sure you want to delete '${project.getName()}' including all its todos?`;
 
   closeBtn.textContent = "X";
   closeBtn.type = "button";
@@ -486,7 +499,7 @@ function displayProjects() {
     projectCard.classList.add("project-card");
     projectCard.appendChild(projectName);
     projectName.classList.add("project-name");
-    projectName.textContent = project.getDetails();
+    projectName.textContent = project.getName();
     updateSpan.appendChild(renameButton);
     updateSpan.appendChild(deleteBtn);
     deleteBtn.classList.add("close-btn");
@@ -567,7 +580,7 @@ function displayTodos(projectCard, project) {
     todoCard.setAttribute("name", "todo-accordion");
     todoCard.classList.add("todo-card");
     projectCard.appendChild(todoCard);
-
+    refreshCheckList(todoItem, listDisplayArea);
     addListBtn.addEventListener("click", (e) => {
       e.preventDefault();
       if (listItemValue.value) {
@@ -578,6 +591,7 @@ function displayTodos(projectCard, project) {
         updateChecklist(todoItem, listObj);
         refreshCheckList(todoItem, listDisplayArea);
       }
+      addListForm.reset();
     });
     deleteBtn.addEventListener("click", () => {
       confirmTodoDelete(projectCard, project, todoItem);
@@ -590,6 +604,7 @@ function displayTodos(projectCard, project) {
 function refreshCheckList(todo, displayArea) {
   removeDuplicateListItems(displayArea);
   const checkList = todo.getDetails().CheckList;
+  if (!checkList) return;
   checkList.forEach((listObj) => {
     const listItemDiv = document.createElement("div");
     const checkBox = document.createElement("input");
@@ -611,6 +626,7 @@ function refreshCheckList(todo, displayArea) {
     checkBox.addEventListener("change", () => {
       listItemDiv.classList.toggle("checked-list");
       listObj.checked = checkBox.checked;
+      toggleCheckedStatus();
     });
   });
 }
@@ -633,4 +649,10 @@ function removeDuplicateTodos(projectCard) {
   todos.forEach((todo) => {
     if (projectCard.contains(todo)) todo.remove(); //only remove duplicate todos from that project, not all projects!
   });
+}
+function reset(content) {
+  let removables = Array.from(
+    content.querySelectorAll("#content>:not(:first-child)")
+  );
+  removables.forEach((item) => item.remove());
 }
