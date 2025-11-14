@@ -137,10 +137,10 @@ footer {
   padding-left: 0.5rem;
 }
 
-/* .dialog-box::backdrop {
+.dialog-box::backdrop {
   background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(5px);
-} */
+}
 
 .project-card {
   width: clamp(300px, 50%, 100%);
